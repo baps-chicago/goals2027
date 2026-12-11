@@ -11,8 +11,8 @@ body{background:var(--bg);font-size:20px}
 #bar input{width:56px;background:#fff;color:#000;cursor:text}
 #bar .lbl{opacity:.65;font-size:12px}
 #stage{padding:22px 34px 40px}
-.homehead{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;flex-wrap:wrap}
-.goalbox{background:#fff;border:3px solid var(--dblue);border-radius:16px;padding:18px 24px;max-width:560px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.homehead{display:flex;justify-content:space-between;align-items:flex-start;gap:30px}.homehead>div:first-child{flex:1 1 0;min-width:0}
+.goalbox{background:#fff;border:3px solid var(--dblue);border-radius:16px;padding:18px 24px;flex:none;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .goalbox .gh{font-size:16px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);margin-bottom:10px}
 .goalbox .g{display:flex;gap:14px;align-items:center;font-size:28px;font-weight:700;color:var(--dblue);line-height:1.25}
 .goalbox .g+.g{margin-top:14px;padding-top:14px;border-top:1px solid #D5DAE3}
@@ -61,7 +61,7 @@ table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
   <select id="deptSel"><option value="all">All ideas</option></select>
   <button data-v="scoring">Scoring screen</button>
   <button data-v="results">Results</button>
-  <button data-v="plan:eAdmins">e plan</button><button data-v="plan:iAdmins">i plan</button><button data-v="plan:both">Both plans</button></div>
+  <button data-v="plan:Bhaiyo">Bhaiyo plan</button><button data-v="plan:Behno">Behno plan</button><button data-v="plan:both">Both plans</button></div>
  <div class="grp"><span class="lbl">SCORING</span>
   <button class="go" id="open">Open scoring</button><button class="stop" id="close">Close and freeze</button>
   <input id="mins" value="6"><span class="lbl">min</span><button id="tstart">Start timer</button><button id="tstop">Stop</button>
@@ -71,7 +71,7 @@ table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
  <div class="grp"><button id="edit">Edit ideas</button>
   <a class="btn" href="/export/ideas.csv">ideas.csv</a><a class="btn" href="/export/results.csv">results.csv</a><a class="btn" href="/export/plans.csv">plans.csv</a><a class="btn" href="/export/scores_raw.csv">raw scores</a>
   <button class="warn" id="resetScores">Reset scores</button>
-  <button id="hideBar">Hide bar (H)</button></div>
+  <button id="urlTog">URL</button><button id="hideBar">Hide bar (H)</button></div>
 </div>
 <div id="stage"></div>
 <div id="modal"><div class="in"><div style="display:flex;justify-content:space-between"><h2>Edit ideas</h2><button id="mclose">Close</button></div><div id="mbody"></div></div></div>
@@ -94,14 +94,15 @@ async function poll(){
 function qr(url,size){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();const cs=Math.floor(size/n);return q.createSvgTag({cellSize:cs,margin:2,scalable:true}).replace('<svg','<svg style="width:'+size+'px;height:'+size+'px"');}
 function detail(i){return [i.goal&&`<b>Goal:</b> ${esc(i.goal)}`,i.who&&`<b>Helps:</b> ${esc(i.who)}`,i.measure&&`<b>We will know:</b> ${esc(i.measure)}`,i.leader&&`<b>Lead:</b> ${esc(i.leader)}`,i.help&&`<b>Needs:</b> ${esc(i.help)}`].filter(Boolean).join('<br>');}
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+let showUrl=false;try{showUrl=localStorage.getItem('showUrl')==='1'}catch(e){}
 function render(){
  const st=$('#stage'); const base=S.lan.base; let h='';
  const v=S.view;
  if(v==='home'){
   const total=S.ideas.length;
-  h=`<div class="homehead"><div><div class="title">2027 Goals Workshop</div><div class="sub" style="margin:4px 0 0">BAPS Chicago e and i Admins</div></div>
+  h=`<div class="homehead"><div><div class="title">2027 Goals Workshop</div></div>
   <div class="goalbox"><div class="gh">Our 2027 goals</div><div class="g"><span class="gn">1</span><span>Increase BAPS Chicago Satsangis by 500</span></div><div class="g"><span class="gn">2</span><span>Satsangu Vātāvaran Jamāviye</span></div></div></div>
-  <div class="cols" style="margin-top:44px"><div class="qrbox">${qr(base+'/',320)}<div class="url">${esc(base.replace(/^https?:\/\//,''))}</div><div style="font-size:18px;color:#5B6270">Scan to open the menu on your phone</div>${S.lan.public?'':`<div style="margin-top:8px;font-size:15px;color:#B3402A;font-weight:700">Same Wi-Fi only. ${esc(S.lan.tunnel_status||'No internet link yet.')}</div>`}</div>
+  <div class="cols" style="margin-top:44px"><div class="qrbox">${qr(base+'/',320)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}</div>`:''}<div style="font-size:18px;color:#5B6270">Scan to open the menu on your phone</div>${S.lan.public?'':`<div style="margin-top:8px;font-size:15px;color:#B3402A;font-weight:700">Same Wi-Fi only. ${esc(S.lan.tunnel_status||'No internet link yet.')}</div>`}</div>
   <div style="flex:1;min-width:480px"><div style="font-size:26px;font-weight:800;margin-bottom:6px">Ideas submitted: ${total}</div><div class="chips">${S.departments.map(d=>`<div class="chip ${S.dept_counts[d]?'has':''}">${esc(d)}${S.dept_counts[d]?` &nbsp;✓ ${S.dept_counts[d]}`:''}</div>`).join('')}</div></div></div>`;
  } else if(v==='ideas'){
   const d=S.view_arg||'all';
@@ -116,7 +117,7 @@ function render(){
  } else if(v==='scoring'){
   const c=S.counts, pct=Math.min(100,100*c.complete/S.expected);
   const left=S.timer_end?S.timer_end-(Date.now()/1000+offset):0;
-  h=`<div class="cols"><div class="qrbox">${qr(base+'/score',340)}<div class="url">${esc(base.replace(/^https?:\/\//,''))}/score</div></div>
+  h=`<div class="cols"><div class="qrbox">${qr(base+'/score',340)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}/score</div>`:''}</div>
   <div style="flex:1;min-width:520px"><div class="title">${S.scoring_open?'Score the ideas on your phone':'Scoring is not open yet'}</div>
   <div class="sub">Pick 1, 3 or 5 for People and for Growth on every idea.</div>
   <div style="display:flex;gap:46px;align-items:flex-end;flex-wrap:wrap"><div><div class="count">${c.complete}</div><div class="sub" style="margin:0">finished (${c.started} started)</div></div>
@@ -135,7 +136,7 @@ function render(){
    if(S.show_full){h+=`<h2 style="margin:26px 0 8px">All ideas ranked</h2><table class="t2"><tr><th>#</th><th>Idea</th><th>Dept</th><th>Score</th><th>People</th><th>Growth</th><th>Scored by</th></tr>${S.ranked.map(x=>`<tr class="${x.rank<=5?'top5':''}"><td>${x.rank}</td><td>${esc(x.text)}</td><td>${esc(x.dept)}</td><td>${x.score.toFixed(2)}</td><td>${x.people_avg.toFixed(2)}</td><td>${x.growth_avg.toFixed(2)}</td><td>${x.n}</td></tr>`).join('')}</table>`;}
   }
  } else if(v.startsWith('plan')){
-  const arg=S.view_arg||v.split(':')[1]||'eAdmins';
+  const arg=S.view_arg||v.split(':')[1]||'Bhaiyo';
   const one=(wing,both)=>{const pl=S.plans[wing];
    let o=`<div class="title" style="color:#C8651B${both?';font-size:'+'28px':''}">${esc(wing)} plan</div>`;
    if(!pl)return o+'<div class="sub">No plan submitted yet.</div>';
@@ -165,6 +166,7 @@ $('#revAll').onclick=()=>post('reveal',{n:5});
 $('#revReset').onclick=()=>post('reveal',{n:0,full:false});
 $('#full').onclick=()=>post('reveal',{n:S.reveal,full:!S.show_full});
 $('#resetScores').onclick=()=>{if(confirm('Delete ALL scores and reopen from scratch? Ideas are kept.'))post('reset',{what:'scores'});};
+$('#urlTog').classList.toggle('on',showUrl);$('#urlTog').onclick=()=>{showUrl=!showUrl;try{localStorage.setItem('showUrl',showUrl?'1':'0')}catch(e){}$('#urlTog').classList.toggle('on',showUrl);render();};
 $('#hideBar').onclick=()=>$('#bar').classList.toggle('hide');
 document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'){if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))$('#bar').classList.toggle('hide');}});
 // idea editor

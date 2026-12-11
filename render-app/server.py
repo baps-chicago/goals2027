@@ -35,7 +35,7 @@ DEPARTMENTS = [
     "BKY Admins", "Satsang Admins", "CA/PA/Comm Admins", "Services Admins",
     "Admin Secretaries", "Network Admins", "Operations Admins",
 ]
-WINGS = ["eAdmins", "iAdmins"]
+WINGS = ["Bhaiyo", "Behno"]
 TOP_N = 5
 # --------------------------------------------------------------------------
 
