@@ -102,7 +102,7 @@ function render(){
   const total=S.ideas.length;
   h=`<div class="homehead"><div><div class="title">2027 Goals Workshop</div></div>
   <div class="goalbox"><div class="gh">Our 2027 goals</div><div class="g"><span class="gn">1</span><span>Increase BAPS Chicago Satsangis by 500</span></div><div class="g"><span class="gn">2</span><span>Satsangu Vātāvaran Jamāviye</span></div></div></div>
-  <div class="cols" style="margin-top:44px"><div class="qrbox">${qr(base+'/',320)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}</div>`:''}<div style="font-size:18px;color:#5B6270">Scan to open the menu on your phone</div>${S.lan.public?'':`<div style="margin-top:8px;font-size:15px;color:#B3402A;font-weight:700">Same Wi-Fi only. ${esc(S.lan.tunnel_status||'No internet link yet.')}</div>`}</div>
+  <div class="cols" style="margin-top:44px"><div class="qrbox">${qr(base+'/',320)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}</div>`:''}<div style="font-size:18px;color:#5B6270;margin-top:22px">Scan to open the menu on your phone</div>${S.lan.public?'':`<div style="margin-top:8px;font-size:15px;color:#B3402A;font-weight:700">Same Wi-Fi only. ${esc(S.lan.tunnel_status||'No internet link yet.')}</div>`}</div>
   <div style="flex:1;min-width:480px"><div style="font-size:26px;font-weight:800;margin-bottom:6px">Ideas submitted: ${total}</div><div class="chips">${S.departments.map(d=>`<div class="chip ${S.dept_counts[d]?'has':''}">${esc(d)}${S.dept_counts[d]?` &nbsp;✓ ${S.dept_counts[d]}`:''}</div>`).join('')}</div></div></div>`;
  } else if(v==='ideas'){
   const d=S.view_arg||'all';
