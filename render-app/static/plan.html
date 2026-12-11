@@ -4,13 +4,13 @@
 <script>
 const $=s=>document.querySelector(s);
 function esc(t){return String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-let top=null, built=false;
+let topIdeas=null, built=false;
 async function load(){
  const s=await (await fetch('/api/state')).json();
  if(!s.top){ if(!built) $('#root').innerHTML='<div class="card"><h2>The top 5 are not shown yet</h2><p>This page will fill in once the facilitator shows the top 5.</p></div>'; return;}
- if(built) return; built=true; top=s.top;
+ if(built) return; built=true; topIdeas=s.top;
  $('#root').innerHTML=`<label>Our wing</label><select id="wing"><option value="">Choose your wing</option>${s.wings.map(w=>`<option>${w}</option>`).join('')}</select>`+
- top.map(t=>`<div class="card" data-id="${t.id}"><span class="tag">#${t.rank} · ${esc(t.dept)}</span><div style="font-weight:700;font-size:18px;margin:6px 0">${esc(t.text)}</div>
+ topIdeas.map(t=>`<div class="card" data-id="${t.id}"><span class="tag">#${t.rank} · ${esc(t.dept)}</span><div style="font-weight:700;font-size:18px;margin:6px 0">${esc(t.text)}</div>
  <label>Who will lead it?</label><input class="lead" placeholder="One name">
  <label>Who will help?</label><input class="helpers">
  <label>First step in the next 30 days</label><textarea class="first_step"></textarea>
