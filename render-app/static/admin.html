@@ -117,13 +117,12 @@ function render(){
  } else if(v==='scoring'){
   const c=S.counts, pct=Math.min(100,100*c.complete/S.expected);
   const left=S.timer_end?S.timer_end-(Date.now()/1000+offset):0;
-  h=`<div class="cols"><div class="qrbox">${qr(base+'/score',340)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}/score</div>`:''}</div>
+  h=`<div class="cols"><div class="qrbox">${qr(base+'/score',460)}${showUrl?`<div class="url">${esc(base.replace(/^https?:\/\//,''))}/score</div>`:''}</div>
   <div style="flex:1;min-width:520px"><div class="title">${S.scoring_open?'Score the ideas on your phone':'Scoring is not open yet'}</div>
   <div class="sub">Pick 1, 3 or 5 for People and for Growth on every idea.</div>
   <div style="display:flex;gap:46px;align-items:flex-end;flex-wrap:wrap"><div><div class="count">${c.complete}</div><div class="sub" style="margin:0">finished (${c.started} started)</div></div>
   ${S.timer_end?`<div><div class="timer" id="tm">${fmt(left)}</div><div class="sub" style="margin:0">left</div></div>`:''}</div>
-  <div class="prog"><i style="width:${pct}%"></i></div><div style="font-size:16px;color:#5B6270">${c.complete} of about ${S.expected} expected</div></div></div>
-  <div class="grid" style="margin-top:22px">${S.ideas.map((i,k)=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')}</div>`;
+  <div class="prog"><i style="width:${pct}%"></i></div><div style="font-size:16px;color:#5B6270">${c.complete} of about ${S.expected} expected</div></div></div>`;
  } else if(v==='results'){
   if(!S.frozen){h=`<div class="title">Results</div><div class="sub">Results appear when scoring is closed.${S.scoring_open?` Scoring is open now (${S.counts.complete} finished).`:''}</div>`;}
   else{
