@@ -38,6 +38,7 @@ body{background:var(--bg);font-size:20px}
 @keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
 table.t2{border-collapse:collapse;width:100%;font-size:19px;background:#fff}table.t2 th{background:var(--dblue);color:#fff;text-align:left;padding:8px 10px}table.t2 td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
 table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
+.both{display:grid;grid-template-columns:1fr 1fr;gap:18px}.both .col{min-width:0}.t2.compact{font-size:13px}.t2.compact td,.t2.compact th{padding:6px 7px}
 .plan-table th{background:var(--orange)!important}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;padding:30px;overflow:auto}
 #modal .in{background:#fff;border-radius:16px;max-width:1100px;margin:0 auto;padding:20px;font-size:15px}
@@ -54,7 +55,7 @@ table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
   <select id="deptSel"><option value="all">All ideas</option></select>
   <button data-v="scoring">Scoring screen</button>
   <button data-v="results">Results</button>
-  <button data-v="plan:eAdmins">e plan</button><button data-v="plan:iAdmins">i plan</button></div>
+  <button data-v="plan:eAdmins">e plan</button><button data-v="plan:iAdmins">i plan</button><button data-v="plan:both">Both plans</button></div>
  <div class="grp"><span class="lbl">SCORING</span>
   <button class="go" id="open">Open scoring</button><button class="stop" id="close">Close and freeze</button>
   <input id="mins" value="6"><span class="lbl">min</span><button id="tstart">Start timer</button><button id="tstop">Stop</button>
@@ -127,13 +128,18 @@ function render(){
    if(S.show_full){h+=`<h2 style="margin:26px 0 8px">All ideas ranked</h2><table class="t2"><tr><th>#</th><th>Idea</th><th>Dept</th><th>Score</th><th>People</th><th>Growth</th><th>Scored by</th></tr>${S.ranked.map(x=>`<tr class="${x.rank<=5?'top5':''}"><td>${x.rank}</td><td>${esc(x.text)}</td><td>${esc(x.dept)}</td><td>${x.score.toFixed(2)}</td><td>${x.people_avg.toFixed(2)}</td><td>${x.growth_avg.toFixed(2)}</td><td>${x.n}</td></tr>`).join('')}</table>`;}
   }
  } else if(v.startsWith('plan')){
-  const wing=S.view_arg||v.split(':')[1]||'eAdmins'; const pl=S.plans[wing];
-  h=`<div class="title" style="color:#C8651B">${esc(wing)} plan</div><div class="sub">Breakout 2 · the shared top 5</div>`;
-  if(!S.frozen)h+='<div class="sub">The top 5 are not frozen yet.</div>';
-  else if(!pl)h+='<div class="sub">No plan submitted yet.</div>';
-  else{h+=`<table class="t2 plan-table"><tr><th>#</th><th>Idea</th><th>Who will lead</th><th>Who will help</th><th>First step (30 days)</th><th>How we will know</th></tr>${S.ranked.slice(0,5).map(x=>{const r=(pl.rows||{})[x.id]||{};return `<tr><td>${x.rank}</td><td><b>${esc(x.text)}</b></td><td>${esc(r.lead)}</td><td>${esc(r.helpers)}</td><td>${esc(r.first_step)}</td><td>${esc(r.measure)}</td></tr>`}).join('')}</table>`;
-   if(pl.requests)h+=`<div class="big-card" style="margin-top:18px"><div><div class="meta"><b>Needs from the other wing or Operations:</b> ${esc(pl.requests)}</div></div></div>`;
-   if(pl.checkin)h+=`<div class="big-card"><div><div class="meta"><b>Check-ins:</b> ${esc(pl.checkin)}</div></div></div>`;}
+  const arg=S.view_arg||v.split(':')[1]||'eAdmins';
+  const one=(wing,both)=>{const pl=S.plans[wing];
+   let o=`<div class="title" style="color:#C8651B${both?';font-size:'+'28px':''}">${esc(wing)} plan</div>`;
+   if(!pl)return o+'<div class="sub">No plan submitted yet.</div>';
+   const cols=both?'<th>#</th><th>Idea</th><th>Lead</th><th>Help</th><th>First step (30 days)</th><th>How we will know</th>':'<th>#</th><th>Idea</th><th>Who will lead</th><th>Who will help</th><th>First step (30 days)</th><th>How we will know</th>';
+   o+=`<table class="t2 plan-table ${both?'compact':''}"><tr>${cols}</tr>${S.ranked.slice(0,5).map(x=>{const r=(pl.rows||{})[x.id]||{};return `<tr><td>${x.rank}</td><td><b>${esc(x.text)}</b></td><td>${esc(r.lead)}</td><td>${esc(r.helpers)}</td><td>${esc(r.first_step)}</td><td>${esc(r.measure)}</td></tr>`}).join('')}</table>`;
+   if(pl.requests)o+=`<div class="big-card" style="margin-top:14px"><div><div class="meta"><b>Needs from the other wing or Operations:</b> ${esc(pl.requests)}</div></div></div>`;
+   if(pl.checkin)o+=`<div class="big-card"><div><div class="meta"><b>Check-ins:</b> ${esc(pl.checkin)}</div></div></div>`;
+   return o;};
+  if(!S.frozen)h='<div class="title" style="color:#C8651B">Plans</div><div class="sub">The top 5 are not frozen yet.</div>';
+  else if(arg==='both')h=`<div class="sub">Breakout 2 · the shared top 5</div><div class="both">${S.wings.map(w=>`<div class="col">${one(w,true)}</div>`).join('')}</div>`;
+  else h=`${one(arg,false).replace('</div>','</div><div class="sub">Breakout 2 · the shared top 5</div>')}`;
  }
  const key=h; if(key!==lastKey){st.innerHTML=h;lastKey=key;}
  const tm=$('#tm'); if(tm&&S.timer_end)tm.textContent=fmt(S.timer_end-(Date.now()/1000+offset));

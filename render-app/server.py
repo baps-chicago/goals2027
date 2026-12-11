@@ -142,6 +142,8 @@ def public_state():
             "ideas": [idea_public(i) for i in active_ideas()],
             "top": None,
             "timer_end": s["timer_end"], "now": time.time(),
+            "stage": ("scoring" if s["scoring_open"] else
+                      (("plans" if s["reveal"] >= TOP_N else "closed") if s["frozen"] else "ideas")),
         }
         if s["frozen"] and s["reveal"] >= TOP_N:
             by = {i["id"]: i for i in s["ideas"]}
