@@ -16,7 +16,7 @@ async function load(){
  <label>First step in the next 30 days</label><textarea class="first_step"></textarea>
  <label>How will we know it is working?</label><textarea class="measure"></textarea></div>`).join('')+
  `<div class="card"><label>What we need from the other wing or from Operations</label><textarea id="requests"></textarea>
- <label>How often we check in, and who updates the Swamis</label><textarea id="checkin"></textarea></div>
+ <label>How often we check in, and with who</label><textarea id="checkin"></textarea></div>
  <div id="msg"></div><button class="big" style="background:#C8651B" id="go">Submit our plan</button>`;
  const w=localStorage.getItem('wing'); if(w) $('#wing').value=w;
  $('#wing').onchange=e=>localStorage.setItem('wing',e.target.value);
